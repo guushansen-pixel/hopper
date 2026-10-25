@@ -1050,3 +1050,20 @@ schon vorher):
 
 Verifiziert: 300s-Lava-Soak und 180s-Regressionssoaks Hoehle/Wueste
 fehlerfrei; Glutfunken nur in der Lavahoehle.
+## Edge-to-Edge: HUD und Knoepfe unter der Statusleiste hervor (1.59)
+
+Ab targetSdk 35 liegt die Leinwand in der APK hinter Status- und
+Navigationsleiste, `env(safe-area-inset-*)` liefert im WebView 0. Das
+apk-builder-Template setzt die Leistenhoehen seit 2026-10-25 selbst als
+`--sat` / `--sab` auf `<html>`.
+
+- `--sat` hiess hier bisher die Backdrop-Saettigung (185 %) - umbenannt in
+  `--glass-sat`, sonst haette der Template-Wert sie ueberschrieben.
+- `#gearBtn`, `#pauseBtn` und das Overlay polstern mit `var(--sat)` /
+  `var(--sab)`; `:root` setzt den `env()`-Rueckfall fuer den Browser.
+- Canvas-HUD (Score, HI, Muenzen): neue `hudTop` = 18 + `--sat` in
+  logischen Einheiten, gelesen in `resize()` und per MutationObserver auf das
+  style-Attribut von `<html>`, weil das Template kein resize ausloest.
+
+Verifiziert im Browser mit simuliertem `--sat` (30px -> hudTop 42 bei
+unit 1.25, zurueck auf 18 ohne Wert); Geraetetest steht aus.

@@ -6,6 +6,9 @@
 <title>Hopper</title>
 <style>
   :root {
+    /* Hoehe von Status-/Navigationsleiste; in der APK setzt das apk-builder-Template die echten Werte (Edge-to-Edge ab targetSdk 35). */
+    --sat: env(safe-area-inset-top, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
     /* Anfangswerte fuer den ersten Bildaufbau, noch bevor applyTheme(0) beim
        Skriptstart laeuft - danach uebernimmt JS (siehe UI_DAY/UI_NIGHT), die
        hier eingetragenen Werte sind die Tag-Variante. */
@@ -23,7 +26,7 @@
     --btnOn: #4c9a5a;
     --sel: #343a40;
     --blur: 26px;
-    --sat: 185%;
+    --glass-sat: 185%;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
@@ -44,7 +47,7 @@
     position: fixed; inset: 0;
     display: flex; align-items: center; justify-content: center;
     padding: 20px calc(20px + env(safe-area-inset-right))
-             calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+             calc(20px + var(--sab)) calc(20px + env(safe-area-inset-left));
     z-index: 10;
   }
   .overlay[hidden] { display: none !important; }
@@ -58,8 +61,8 @@
     border: 1px solid var(--hair);
     border-radius: 26px;
     padding: 24px 22px 20px;
-    backdrop-filter: blur(var(--blur)) saturate(var(--sat));
-    -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat));
+    backdrop-filter: blur(var(--blur)) saturate(var(--glass-sat));
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--glass-sat));
     box-shadow:
       0 1px 0 var(--rimTop) inset,
       0 -1px 0 var(--rimBot) inset,
@@ -135,11 +138,11 @@
   }
   #gearBtn svg, #pauseBtn svg { position: relative; z-index: 1; }
   #gearBtn {
-    top: calc(16px + env(safe-area-inset-top));
+    top: calc(16px + var(--sat));
     right: calc(16px + env(safe-area-inset-right));
   }
   #pauseBtn {
-    top: calc(14px + env(safe-area-inset-top));
+    top: calc(14px + var(--sat));
     left: calc(14px + env(safe-area-inset-left));
     width: 42px; height: 42px; opacity: .82;
   }
@@ -452,7 +455,22 @@ function resize() {
   pv.width = Math.round(150 * dpr); pv.height = Math.round(104 * dpr);
   buildStars();
   ctx.imageSmoothingEnabled = true;
+  readSafeTop();
 }
+
+// y der HUD-Zeile (Score, HI, Muenzen) in logischen Einheiten. Ab targetSdk
+// 35 liegt die Leinwand in der APK hinter der Statusleiste; das
+// apk-builder-Template setzt deren Hoehe als --sat auf <html>. Im Browser
+// steht dort nur der unaufgeloeste env()-Text, parseFloat liefert NaN -> 0.
+var hudTop = 18;
+function readSafeTop() {
+  var px = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat"));
+  hudTop = 18 + (px > 0 ? px / unit : 0);
+}
+// Das Template setzt --sat nach dem Laden und bei Insets-Aenderungen, ohne
+// ein resize auszuloesen - deshalb auf das style-Attribut lauschen.
+new MutationObserver(readSafeTop).observe(document.documentElement,
+  { attributes: true, attributeFilter: ["style"] });
 window.addEventListener("resize", resize);
 window.addEventListener("orientationchange", function () { setTimeout(resize, 120); });
 
@@ -2880,20 +2898,20 @@ function drawHud() {
   ctx.textAlign = "right";
   if (state.high > 0) {
     ctx.fillStyle = theme.soft;
-    ctx.fillText("HI " + fmtScore(state.high, state.caveOn), right - 78, 18);
+    ctx.fillText("HI " + fmtScore(state.high, state.caveOn), right - 78, hudTop);
   }
   var show = state.flash > 0 ? (Math.floor(state.flash * 9) % 2 === 0) : true;
   if (show) {
     ctx.fillStyle = (state.flash > 0) ? theme.accent : theme.ink;
-    ctx.fillText(fmtScore(state.score, state.caveOn), right, 18);
+    ctx.fillText(fmtScore(state.score, state.caveOn), right, hudTop);
   }
   // Dauerhafter Muenzstand oben links - eigene Waehrung, unabhaengig vom
   // Score/HI auf der rechten Seite (siehe addCoins/totalCoins), Grundlage
   // fuer ein spaeteres Shop-System.
-  drawCoinIcon(24, 17, 7);
+  drawCoinIcon(24, hudTop - 1, 7);
   ctx.textAlign = "left";
   ctx.fillStyle = theme.ink;
-  ctx.fillText(String(totalCoins), 35, 18);
+  ctx.fillText(String(totalCoins), 35, hudTop);
 }
 
 function render() {
