@@ -54,6 +54,21 @@ mitziehen. Ergebnis landet in `apk-builder\out\`.
 Nur auf dem echten Geraet (Pixel 11 Pro) pruefbar: Ruckeln/Performance,
 Touch-Ducken, Zurueck-Taste und -Wischgeste, Klang.
 
+### Geraetetest am Pixel (seit 2026-12-23)
+
+Immer mit `..\apk-builder\tools\pixel.mjs`, keine eigenen adb- oder uiautomator-Skripte.
+
+1. Logik am PC pruefen (Selbsttest, Browser).
+2. Testversion bauen (in `..\apk-builder`: `.\build-apk.ps1 -App Hopper` ohne `-Release`) und aus `..\apk-builder` testen:
+   `node tools\pixel.mjs test out\Hopper-debug-<Stempel>.apk ..\hopper\tools\geraetetest.mjs --shots <Ordner>`.
+   Nur pruefen, was der PC nicht kann. Sie liegt mit eigenen, leeren Daten neben der echten App und wird danach geloescht.
+3. Echte App: `node tools\pixel.mjs update <release.apk>` (Update, Start, Absturz-Log).
+
+Fehlt `tools/geraetetest.mjs`, beim ersten Geraetetest anlegen (Muster: `..\zirkus\tools\geraetetest.mjs`)
+und vorher mit `pixel.mjs pc` ohne Handy proben. Vor jedem Lauf Daniel fragen, App und Umfang nennen;
+ein Ja gilt fuer genau diesen Lauf. Cloud-Sitzungen erreichen das Handy nicht: Ablauf schreiben, Lauf offen melden.
+HealthLog-Uebergabe, Sicherung und Datenumzug nur an der Release-App pruefen. Details: `..\apk-builder\CLAUDE.md`.
+
 ## Konventionen
 
 - Alles in `web/index.html` (HTML+CSS+JS inline), kein Framework, keine
