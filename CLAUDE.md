@@ -59,7 +59,7 @@ Touch-Ducken, Zurueck-Taste und -Wischgeste, Klang.
 Immer mit `..\apk-builder\tools\pixel.mjs`, keine eigenen adb- oder uiautomator-Skripte.
 
 1. Logik am PC pruefen (Selbsttest, Browser).
-2. Testversion bauen (in `..\apk-builder`: `.\build-apk.ps1 -App Hopper` ohne `-Release`) und aus `..\apk-builder` testen:
+2. Testversion bauen (in `..\apk-builder`: erst `new-app.ps1 ... -Force` wie in README "Bauen", sonst fehlt der Testzugang, dann `.\build-apk.ps1 -App Hopper` ohne `-Release`) und aus `..\apk-builder` testen:
    `node tools\pixel.mjs test out\Hopper-debug-<Stempel>.apk ..\hopper\tools\geraetetest.mjs --shots <Ordner>`.
    Nur pruefen, was der PC nicht kann. Sie liegt mit eigenen, leeren Daten neben der echten App und wird danach geloescht.
 3. Echte App: `node tools\pixel.mjs update <release.apk>` (Update, Start, Absturz-Log).
