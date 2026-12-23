@@ -64,6 +64,10 @@ Immer mit `..\apk-builder\tools\pixel.mjs`, keine eigenen adb- oder uiautomator-
    Nur pruefen, was der PC nicht kann. Sie liegt mit eigenen, leeren Daten neben der echten App und wird danach geloescht.
 3. Echte App: `node tools\pixel.mjs update <release.apk>` (Update, Start, Absturz-Log).
 
+Auch Kurz- und Nachtests laufen so: neue Pruefpunkte als Schritte in `geraetetest.mjs`, nicht als einzelne
+adb-Taps mit Screenshots. In der echten App nur pruefen, was deren Daten oder Signatur braucht. Wer einen
+Test beauftragt (Koordinator), schreibt das in den Auftrag.
+
 Fehlt `tools/geraetetest.mjs`, beim ersten Geraetetest anlegen (Muster: `..\zirkus\tools\geraetetest.mjs`)
 und vorher mit `pixel.mjs pc` ohne Handy proben. Vor jedem Lauf Daniel fragen, App und Umfang nennen;
 ein Ja gilt fuer genau diesen Lauf. Cloud-Sitzungen erreichen das Handy nicht: Ablauf schreiben, Lauf offen melden.
